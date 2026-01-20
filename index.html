@@ -1,0 +1,281 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Smart Campus System | Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-title">Smart Campus System</div>
+      <div class="brand-sub">Unified hub for learning, spaces, and operations</div>
+    </div>
+    <div class="topbar-right">
+      <div class="status-pill" id="campus-status">Campus: Open</div>
+      <div class="clock" id="campus-clock" aria-live="polite">--:--</div>
+      <div class="role-select">
+        <label for="role">Role:</label>
+        <select id="role" aria-label="Select role">
+          <option value="student">Student</option>
+          <option value="faculty" selected>Faculty</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <aside class="sidebar" role="navigation" aria-label="Main navigation">
+      <button class="nav-btn active" data-screen="schedule">Class Schedule</button>
+      <button class="nav-btn" data-screen="pulse">Campus Pulse</button>
+      <button class="nav-btn" data-screen="attendance">Attendance</button>
+      <button class="nav-btn" data-screen="booking">Facility Booking</button>
+      <button class="nav-btn" data-screen="admin">Admin Dashboard</button>
+    </aside>
+
+    <section class="content">
+      <section class="overview" aria-label="Campus overview">
+        <div class="overview-main">
+          <div class="eyebrow">Today's Brief</div>
+          <h1 id="brief-title">Good afternoon, Faculty.</h1>
+          <p id="brief-text">Syncing your day across classes, facilities, and campus services.</p>
+          <div class="chip-row">
+            <span class="chip" id="brief-next">Next class: --</span>
+            <span class="chip" id="brief-quiet">Quiet window: --</span>
+            <span class="chip" id="brief-space">Recommended space: --</span>
+          </div>
+          <div class="quick-actions">
+            <button id="generate-brief" class="btn btn-primary">Generate Brief</button>
+            <button id="toggle-focus" class="btn">Focus Mode: Off</button>
+          </div>
+        </div>
+        <div class="overview-cards">
+          <div class="stat-card">
+            <div class="stat-label">Campus Occupancy</div>
+            <div class="stat-value"><span id="stat-occupancy">--</span><span class="stat-unit">%</span></div>
+            <div class="stat-trend" id="stat-occupancy-trend">Stable</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Next Class</div>
+            <div class="stat-value" id="stat-next-class">--</div>
+            <div class="stat-trend" id="stat-next-room">--</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Pending Requests</div>
+            <div class="stat-value" id="stat-requests">--</div>
+            <div class="stat-trend" id="stat-requests-note">Review approvals</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCHEDULE SCREEN -->
+      <section id="screen-schedule" class="screen">
+        <div class="screen-header">
+          <div>
+            <h2>Weekly Class Schedule</h2>
+            <p class="muted">Plan classes, labs, and campus commitments in one view.</p>
+          </div>
+        </div>
+        <div class="controls-group">
+          <label for="week-start">Week starting:</label>
+          <input id="week-start" type="date" />
+          <button id="refresh-schedule" class="btn">Refresh</button>
+        </div>
+
+        <div id="timetable" class="timetable" aria-live="polite">
+          <!-- timetable grid built by JS -->
+        </div>
+
+        <p class="hint">Tip: Use the Role selector to refresh the brief and schedule insights.</p>
+      </section>
+
+      <!-- CAMPUS PULSE SCREEN -->
+      <section id="screen-pulse" class="screen hidden">
+        <div class="screen-header">
+          <div>
+            <h2>Campus Pulse</h2>
+            <p class="muted">Real-time operational snapshot from connected spaces.</p>
+          </div>
+          <div class="pill-row">
+            <span class="chip" id="pulse-updated">Updated: --</span>
+            <span class="chip" id="pulse-mode">Mode: Normal</span>
+          </div>
+        </div>
+
+        <div class="pulse-grid">
+          <div class="pulse-card">
+            <div class="pulse-title">Live Alerts</div>
+            <ul id="pulse-alerts" class="pulse-list"></ul>
+          </div>
+          <div class="pulse-card">
+            <div class="pulse-title">Shuttle Tracker</div>
+            <div id="pulse-shuttles" class="pulse-shuttles"></div>
+          </div>
+          <div class="pulse-card">
+            <div class="pulse-title">Energy + Air Quality</div>
+            <div class="meter">
+              <div class="meter-row">
+                <span>Energy Load</span>
+                <span id="pulse-energy">--</span>
+              </div>
+              <div class="meter-bar"><span id="pulse-energy-bar"></span></div>
+              <div class="meter-row">
+                <span>Air Quality</span>
+                <span id="pulse-air">--</span>
+              </div>
+              <div class="meter-bar air"><span id="pulse-air-bar"></span></div>
+            </div>
+          </div>
+          <div class="pulse-card">
+            <div class="pulse-title">Popular Spaces</div>
+            <div id="pulse-spaces" class="pulse-spaces"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ATTENDANCE SCREEN -->
+      <section id="screen-attendance" class="screen hidden">
+        <div class="screen-header">
+          <div>
+            <h2>Attendance</h2>
+            <p class="muted">Capture attendance quickly with RFID simulation and live insights.</p>
+          </div>
+        </div>
+        <div class="controls-group">
+          <label for="class-select">Select Class:</label>
+          <select id="class-select"></select>
+
+          <button id="auto-mark" class="btn">Auto-mark (simulate RFID)</button>
+          <button id="save-attendance" class="btn btn-primary">Save Attendance</button>
+        </div>
+
+        <div class="attendance-summary">
+          <div class="summary-card">
+            <div class="summary-label">Present</div>
+            <div class="summary-value" id="attendance-present">0</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">Absent</div>
+            <div class="summary-value" id="attendance-absent">0</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">Attendance Rate</div>
+            <div class="summary-value" id="attendance-rate">0%</div>
+          </div>
+        </div>
+        <div id="attendance-message" class="message" role="status" aria-live="polite"></div>
+
+        <div id="attendance-list" class="attendance-list" aria-live="polite">
+          <!-- student rows -->
+        </div>
+      </section>
+
+      <!-- BOOKING SCREEN -->
+      <section id="screen-booking" class="screen hidden">
+        <div class="screen-header">
+          <div>
+            <h2>Facility Booking</h2>
+            <p class="muted">Reserve labs and rooms with conflict detection and smart suggestions.</p>
+          </div>
+        </div>
+
+        <form id="booking-form" class="booking-form" aria-label="Facility booking form">
+          <div class="form-row">
+            <label for="facility">Facility</label>
+            <select id="facility"></select>
+            <div class="helper" id="facility-capacity">Capacity: --</div>
+          </div>
+
+          <div class="form-row">
+            <label for="booking-date">Date</label>
+            <input id="booking-date" type="date" required />
+          </div>
+
+          <div class="form-row-inline">
+            <div><label for="start-time">Start</label><input id="start-time" type="time" required /></div>
+            <div><label for="end-time">End</label><input id="end-time" type="time" required /></div>
+          </div>
+
+          <div class="form-row">
+            <label for="requester">Requested By</label>
+            <input id="requester" type="text" placeholder="e.g., Prof. A. Kumar" required />
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Book</button>
+            <button type="button" id="clear-booking" class="btn">Clear</button>
+          </div>
+
+          <div id="booking-message" class="message" role="status" aria-live="polite"></div>
+        </form>
+
+        <div class="assistant-card" id="booking-assistant">
+          <div class="assistant-title">Smart Suggestions</div>
+          <div class="assistant-text" id="booking-suggestion">Select a facility and time to see recommendations.</div>
+        </div>
+
+        <h3>Existing Bookings</h3>
+        <table id="bookings-table" class="table">
+          <thead>
+            <tr><th>Facility</th><th>Date</th><th>Start</th><th>End</th><th>Requester</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <!-- ADMIN DASHBOARD -->
+      <section id="screen-admin" class="screen hidden">
+        <div class="screen-header">
+          <div>
+            <h2>Admin Dashboard</h2>
+            <p class="muted">Monitor operations, bookings, and attendance health.</p>
+          </div>
+        </div>
+        <div class="cards">
+          <div class="card">
+            <div class="card-title">Total Students</div>
+            <div class="card-value" id="card-students">0</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Total Classes</div>
+            <div class="card-value" id="card-classes">0</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Pending Bookings</div>
+            <div class="card-value" id="card-bookings">0</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Avg Attendance</div>
+            <div class="card-value" id="card-attendance">0%</div>
+          </div>
+        </div>
+
+        <section class="recent">
+          <h3>Recent Bookings</h3>
+          <table id="admin-bookings-table" class="table">
+            <thead><tr><th>Facility</th><th>Date</th><th>Time</th><th>Requester</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Smart Campus System - Prototype
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
